@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CastilliAI — Fix Your Credit File</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #04070F;
+  --surface: #0B1120;
+  --surface-2: #101828;
+  --blue: #4F8EF7;
+  --violet: #A78BFA;
+  --green: #34D399;
+  --red: #F87171;
+  --amber: #FBBF24;
+  --text: #F0F4FF;
+  --text-soft: #C8D8FF;
+  --text-muted: #6B7FA8;
+  --border: rgba(167,139,250,0.15);
+  --border-soft: rgba(255,255,255,0.07);
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ── AMBIENT BG ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 20% 0%, rgba(79,142,247,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 60% at 80% 10%, rgba(167,139,250,0.07) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 40% at 50% 100%, rgba(79,142,247,0.05) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+* { position: relative; z-index: 1; }
+
+/* ── CRYSTAL CARD ── */
+.crystal {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.09);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.crystal::before {
+  content: '';
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(167,139,250,0.06) 0%, transparent 50%, rgba(79,142,247,0.04) 100%);
+  pointer-events: none;
+}
+.crystal-shimmer {
+  position: absolute; inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(var(--shimmer-angle, 135deg),
+    rgba(167,139,250,0.4),
+    rgba(79,142,247,0.3),
+    rgba(52,211,153,0.2),
+    rgba(167,139,250,0.4)
+  );
+  opacity: 0;
+  transition: opacity 0.4s;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  padding: 1px;
+  pointer-events: none;
+}
+.crystal:hover .crystal-shimmer { opacity: 1; }
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem 2rem;
+  background: rgba(4,7,15,0.8);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border-soft);
+}
+.nav-logo {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--text);
+  text-decoration: none;
+}
+.nav-logo span {
+  background: linear-gradient(90deg, var(--blue), var(--violet));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.nav-links { display: flex; align-items: center; gap: 2rem; }
+.nav-links a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--text); }
+.btn-nav {
+  background: linear-gradient(135deg, var(--blue), var(--violet));
+  color: #fff;
+  border: none;
+  padding: 0.55rem 1.25rem;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: opacity 0.2s, transform 0.1s;
+  display: inline-block;
+}
+.btn-nav:hover { opacity: 0.85; transform: translateY(-1px); }
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8rem 2rem 5rem;
+  text-align: center;
+}
+
+/* GAUGE */
+.gauge-wrap {
+  width: 220px; height: 120px;
+  position: relative;
+  margin: 0 auto 2.5rem;
+}
+.gauge-svg { width: 100%; height: 100%; overflow: visible; }
+.gauge-track {
+  fill: none;
+  stroke: rgba(255,255,255,0.06);
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+.gauge-fill {
+  fill: none;
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-dasharray: 251.2;
+  stroke-dashoffset: 251.2;
+  transition: stroke-dashoffset 2s cubic-bezier(0.4,0,0.2,1), stroke 2s;
+}
+.gauge-label {
+  position: absolute;
+  bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.gauge-score {
+  font-family: var(--font-mono);
+  font-size: 2.2rem;
+  font-weight: 500;
+  line-height: 1;
+  transition: color 2s;
+}
+.gauge-sub {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+.gauge-scan-label {
+  position: absolute;
+  top: -28px; left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--blue);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.gauge-scan-label.visible { opacity: 1; }
+
+.hero-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--violet);
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  animation: fadeUp 0.6s 0.3s forwards;
+}
+
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 6vw, 5rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  max-width: 800px;
+  margin: 0 auto 1.25rem;
+  opacity: 0;
+  animation: fadeUp 0.7s 0.5s forwards;
+}
+.hero h1 em {
+  font-style: italic;
+  background: linear-gradient(90deg, var(--blue) 0%, var(--violet) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  font-size: 1.1rem;
+  color: var(--text-soft);
+  max-width: 540px;
+  margin: 0 auto 2.5rem;
+  line-height: 1.75;
+  font-weight: 300;
+  opacity: 0;
+  animation: fadeUp 0.7s 0.7s forwards;
+}
+
+/* HERO URGENCY STRIP */
+.urgency-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(248,113,113,0.08);
+  border: 1px solid rgba(248,113,113,0.2);
+  border-radius: 100px;
+  padding: 0.35rem 1rem;
+  font-size: 0.78rem;
+  color: var(--red);
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+  margin-bottom: 2rem;
+  opacity: 0;
+  animation: fadeUp 0.6s 0.9s forwards;
+}
+.pulse-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--red);
+  animation: pulse 1.5s ease-in-out infinite;
+  flex-shrink: 0;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.7); }
+}
+
+/* CTA BUTTONS */
+.hero-ctas {
+  display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+  opacity: 0;
+  animation: fadeUp 0.7s 1.1s forwards;
+  margin-bottom: 1.25rem;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--blue) 0%, var(--violet) 100%);
+  color: #fff;
+  border: none;
+  padding: 0.9rem 2rem;
+  border-radius: 10px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+  box-shadow: 0 4px 24px rgba(79,142,247,0.3);
+}
+.btn-primary:hover {
+  opacity: 0.9;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(79,142,247,0.4);
+}
+.btn-secondary {
+  background: rgba(255,255,255,0.05);
+  color: var(--text);
+  border: 1px solid var(--border-soft);
+  padding: 0.9rem 2rem;
+  border-radius: 10px;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 1rem;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+}
+.btn-secondary:hover {
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(167,139,250,0.3);
+  transform: translateY(-1px);
+}
+
+.hero-note {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  opacity: 0;
+  animation: fadeUp 0.6s 1.3s forwards;
+}
+.hero-note span { color: var(--green); }
+
+/* SOCIAL PROOF STRIP */
+.proof-strip {
+  display: flex; gap: 2.5rem; justify-content: center; flex-wrap: wrap;
+  margin-top: 4rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--border-soft);
+  opacity: 0;
+  animation: fadeUp 0.7s 1.5s forwards;
+}
+.proof-item { text-align: center; }
+.proof-num {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  background: linear-gradient(90deg, var(--blue), var(--violet));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+}
+.proof-label { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── SECTIONS ── */
+section { padding: 5rem 2rem; }
+.section-inner { max-width: 1080px; margin: 0 auto; }
+.section-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--violet);
+  margin-bottom: 0.75rem;
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  margin-bottom: 0.75rem;
+}
+.section-sub {
+  color: var(--text-soft);
+  font-size: 1rem;
+  max-width: 500px;
+  line-height: 1.75;
+  font-weight: 300;
+  margin-bottom: 3rem;
+}
+hr.divider { border: none; border-top: 1px solid var(--border-soft); }
+
+/* ── PROBLEM ── */
+.problem-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1px;
+  background: var(--border-soft);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.problem-card {
+  background: var(--surface);
+  padding: 2rem;
+  transition: background 0.3s;
+}
+.problem-card:hover { background: var(--surface-2); }
+.problem-icon { font-size: 1.75rem; margin-bottom: 1rem; }
+.problem-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  line-height: 1.2;
+}
+.problem-card p { color: var(--text-muted); font-size: 0.88rem; line-height: 1.65; }
+
+/* ── HOW IT WORKS ── */
+.how-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+}
+.how-card {
+  padding: 2rem;
+}
+.how-num {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--blue);
+  letter-spacing: 0.1em;
+  margin-bottom: 1rem;
+  display: block;
+}
+.how-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  line-height: 1.2;
+}
+.how-card p { color: var(--text-muted); font-size: 0.88rem; line-height: 1.65; font-weight: 300; }
+
+/* ── WHAT YOU GET ── */
+.gets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+.get-card { padding: 1.75rem; }
+.get-card::after {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  border-radius: 16px 16px 0 0;
+}
+.get-card.c-blue::after { background: var(--blue); }
+.get-card.c-violet::after { background: var(--violet); }
+.get-card.c-green::after { background: var(--green); }
+.get-card.c-amber::after { background: var(--amber); }
+.get-card .get-icon { font-size: 1.5rem; margin-bottom: 0.75rem; }
+.get-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+.get-card p { color: var(--text-muted); font-size: 0.83rem; line-height: 1.6; font-weight: 300; }
+
+/* ── PRICING ── */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  max-width: 900px;
+}
+.pricing-card { padding: 2.25rem; }
+.pricing-card.featured {
+  background: rgba(79,142,247,0.06);
+  border-color: rgba(79,142,247,0.3);
+}
+.pricing-badge {
+  position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+  background: linear-gradient(90deg, var(--blue), var(--violet));
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.25rem 1rem;
+  border-radius: 100px;
+  white-space: nowrap;
+}
+.pricing-plan {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+.pricing-price {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  margin: 0.5rem 0 0.25rem;
+}
+.pricing-price span { font-size: 1rem; font-weight: 400; color: var(--text-muted); }
+.pricing-desc { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.75rem; line-height: 1.6; font-weight: 300; }
+.pricing-features { list-style: none; display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 2rem; }
+.pricing-features li {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  display: flex; gap: 0.65rem; align-items: flex-start;
+  font-weight: 300;
+}
+.pricing-features li.on { color: var(--text); }
+.chk { color: var(--green); flex-shrink: 0; margin-top: 1px; font-size: 0.8rem; }
+.x-mark { color: rgba(255,255,255,0.18); flex-shrink: 0; margin-top: 1px; font-size: 0.8rem; }
+
+.btn-stripe {
+  width: 100%;
+  background: linear-gradient(135deg, var(--blue), var(--violet));
+  color: #fff;
+  border: none;
+  padding: 0.9rem 1.5rem;
+  border-radius: 10px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  display: block;
+  transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+  box-shadow: 0 4px 20px rgba(79,142,247,0.25);
+}
+.btn-stripe:hover {
+  opacity: 0.88;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 28px rgba(79,142,247,0.35);
+}
+.btn-stripe-outline {
+  width: 100%;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border-soft);
+  padding: 0.9rem 1.5rem;
+  border-radius: 10px;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 0.95rem;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  display: block;
+  transition: border-color 0.2s, background 0.2s;
+}
+.btn-stripe-outline:hover {
+  border-color: rgba(167,139,250,0.4);
+  background: rgba(167,139,250,0.05);
+}
+.stripe-note {
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 0.75rem;
+  display: flex; align-items: center; justify-content: center; gap: 0.4rem;
+}
+
+/* ── TESTIMONIALS ── */
+.testimonials-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+}
+.testimonial-card { padding: 1.75rem; }
+.t-stars { color: var(--amber); font-size: 0.75rem; letter-spacing: 2px; margin-bottom: 0.75rem; }
+.t-quote {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-style: italic;
+  line-height: 1.65;
+  color: var(--text-soft);
+  margin-bottom: 1.25rem;
+}
+.t-author { font-weight: 600; font-size: 0.88rem; }
+.t-role { color: var(--text-muted); font-size: 0.78rem; }
+.t-result {
+  margin-top: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--green);
+  background: rgba(52,211,153,0.08);
+  border: 1px solid rgba(52,211,153,0.2);
+  border-radius: 6px;
+  padding: 0.3rem 0.6rem;
+  display: inline-block;
+}
+
+/* ── GUARANTEE ── */
+.guarantee-block {
+  padding: 2.5rem;
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.guarantee-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+.guarantee-block h3 {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+.guarantee-block p { color: var(--text-muted); font-size: 0.92rem; line-height: 1.7; font-weight: 300; }
+
+/* ── CREDENTIALS ── */
+.cred-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-top: 2.5rem;
+}
+.cred-card {
+  padding: 1.5rem;
+  text-align: center;
+}
+.cred-card .cred-num {
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 700;
+  background: linear-gradient(90deg, var(--blue), var(--violet));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+  margin-bottom: 0.4rem;
+}
+.cred-card p { color: var(--text-muted); font-size: 0.83rem; line-height: 1.5; }
+
+/* ── FINAL CTA ── */
+.final-cta {
+  text-align: center;
+  padding: 6rem 2rem;
+  position: relative;
+}
+.final-cta::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 80% at 50% 50%, rgba(79,142,247,0.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+.final-cta h2 {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 4vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  max-width: 660px;
+  margin: 0 auto 1rem;
+}
+.final-cta h2 em {
+  font-style: italic;
+  background: linear-gradient(90deg, var(--blue), var(--violet));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.final-cta p { color: var(--text-soft); margin-bottom: 2.5rem; font-size: 1rem; font-weight: 300; }
+.final-ctas { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--border-soft);
+  padding: 2rem;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 1rem;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+.footer-logo {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.footer-logo span {
+  background: linear-gradient(90deg, var(--blue), var(--violet));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+footer a { color: var(--text-muted); text-decoration: none; }
+footer a:hover { color: var(--text); }
+
+/* ── STATS PANEL ── */
+#stats-panel {
+  display: none;
+  position: fixed; inset: 0; z-index: 9999;
+  background: rgba(4,7,15,0.95);
+  backdrop-filter: blur(20px);
+  padding: 2rem;
+  overflow-y: auto;
+}
+#stats-panel.open { display: block; }
+.stats-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 2rem;
+}
+.stats-header h2 {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+.stats-close {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid var(--border-soft);
+  color: var(--text);
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1.1rem;
+  display: flex; align-items: center; justify-content: center;
+}
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+.stat-box {
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+.stat-box .sb-label { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.4rem; }
+.stat-box .sb-val { font-family: var(--font-display); font-size: 2rem; font-weight: 700; }
+.stats-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+.stats-table th { text-align: left; padding: 0.5rem 0.75rem; color: var(--text-muted); font-weight: 500; border-bottom: 1px solid var(--border-soft); font-family: var(--font-mono); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.stats-table td { padding: 0.65rem 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.03); color: var(--text-soft); }
+.stats-clear { background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.2); color: var(--red); padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.83rem; cursor: pointer; margin-top: 1rem; font-family: var(--font-body); }
+.stats-export { background: var(--blue-dim, rgba(79,142,247,0.1)); border: 1px solid rgba(79,142,247,0.2); color: var(--blue); padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.83rem; cursor: pointer; margin-top: 1rem; margin-left: 0.5rem; font-family: var(--font-body); }
+
+/* ── SCROLL REVEAL ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.7s, transform 0.7s;
+}
+.reveal.in { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 640px) {
+  nav .nav-links { display: none; }
+  .hero h1 { font-size: 2.5rem; }
+  .proof-strip { gap: 1.5rem; }
+  .hero-ctas { flex-direction: column; align-items: center; }
+  .btn-primary, .btn-secondary { width: 100%; max-width: 320px; text-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- STATS PANEL -->
+<div id="stats-panel">
+  <div class="stats-header">
+    <h2>📊 CastilliAI Analytics</h2>
+    <button class="stats-close" onclick="closeStats()">✕</button>
+  </div>
+  <div class="stats-grid" id="stats-grid"></div>
+  <h3 style="font-family:var(--font-display);font-size:1.1rem;margin-bottom:1rem;color:var(--text-muted)">Event Log</h3>
+  <table class="stats-table">
+    <thead><tr><th>Time</th><th>Event</th><th>Detail</th></tr></thead>
+    <tbody id="stats-tbody"></tbody>
+  </table>
+  <div style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap">
+    <button class="stats-clear" onclick="clearStats()">Clear All Data</button>
+    <button class="stats-export" onclick="exportStats()">Export CSV</button>
+  </div>
+  <p style="font-size:0.72rem;color:var(--text-muted);margin-top:1rem">Access this panel anytime at <code style="color:var(--violet)">?stats=1</code> · Data stored locally in your browser</p>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Castilli<span>AI</span></a>
+  <div class="nav-links">
+    <a href="#how">How it works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#about">Why us</a>
+  </div>
+  <a href="#pricing" class="btn-nav" onclick="track('nav_cta_click')">Fix my credit file →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+
+  <!-- GAUGE ANIMATION -->
+  <div class="gauge-wrap">
+    <div class="gauge-scan-label" id="scan-label">⬡ AI SCANNING YOUR FILE…</div>
+    <svg class="gauge-svg" viewBox="0 0 220 120">
+      <path class="gauge-track" d="M 20 110 A 90 90 0 0 1 200 110" />
+      <path class="gauge-fill" id="gauge-fill" d="M 20 110 A 90 90 0 0 1 200 110"
+        stroke="url(#gaugeGrad)" />
+      <defs>
+        <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#F87171"/>
+          <stop offset="50%" stop-color="#FBBF24"/>
+          <stop offset="100%" stop-color="#34D399"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div class="gauge-label">
+      <div class="gauge-score" id="gauge-score" style="color:var(--red)">382</div>
+      <div class="gauge-sub">Credit Score</div>
+    </div>
+  </div>
+
+  <div class="hero-eyebrow">Powered by 20 years of finance industry expertise</div>
+
+  <h1>Your credit file is<br><em>costing you money.</em><br>We'll fix it.</h1>
+
+  <p class="hero-sub">Upload your credit report. Our AI finds every error, default, and disputable entry — then writes the letters to remove them. Done in minutes, not months.</p>
+
+  <div class="urgency-strip">
+    <div class="pulse-dot"></div>
+    1 in 4 UK credit files contains an error that can be disputed and removed
+  </div>
+
+  <div class="hero-ctas">
+    <a href="#pricing" class="btn-primary" onclick="track('hero_cta_primary')">Upload my credit file — free scan →</a>
+    <a href="#how" class="btn-secondary" onclick="track('hero_cta_secondary')">See how it works</a>
+  </div>
+
+  <p class="hero-note"><span>✓</span> Free scan, no card required &nbsp;·&nbsp; <span>✓</span> Regulated data handling &nbsp;·&nbsp; <span>✓</span> Results in under 60 seconds</p>
+
+  <div class="proof-strip">
+    <div class="proof-item">
+      <div class="proof-num">20+</div>
+      <div class="proof-label">Years finance industry experience</div>
+    </div>
+    <div class="proof-item">
+      <div class="proof-num">£0</div>
+      <div class="proof-label">Cost to scan your credit file</div>
+    </div>
+    <div class="proof-item">
+      <div class="proof-num">60s</div>
+      <div class="proof-label">To get your dispute analysis</div>
+    </div>
+    <div class="proof-item">
+      <div class="proof-num">100%</div>
+      <div class="proof-label">Money back if nothing found</div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- PROBLEM -->
+<section>
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-label">The Problem</div>
+      <h2 class="section-title">A bad credit file<br>follows you everywhere.</h2>
+      <p class="section-sub">Mortgage refused. Car finance declined. Even phone contracts rejected. And most people have no idea they can fight back.</p>
+    </div>
+    <div class="problem-grid reveal">
+      <div class="problem-card">
+        <div class="problem-icon">🏠</div>
+        <h3>Mortgage applications rejected</h3>
+        <p>Lenders see your credit file before you get through the door. One wrong entry can cost you a home.</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">📉</div>
+        <h3>You're paying more than you should</h3>
+        <p>A lower credit score means higher interest rates on everything — loans, credit cards, insurance. It adds up to thousands.</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">📄</div>
+        <h3>Errors are more common than you think</h3>
+        <p>Defaults applied incorrectly. Accounts that aren't yours. Debts outside the 6-year limit still showing. All disputable. All removable.</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">⚖️</div>
+        <h3>The process is designed to confuse you</h3>
+        <p>Creditors, bureaus, and the ICO all have different roles. Solicitors charge hundreds. Nobody explains what you can actually do.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-label">How It Works</div>
+      <h2 class="section-title">Three steps.<br>One letter. Done.</h2>
+      <p class="section-sub">No legal jargon. No chasing bureaus yourself. No guessing what to write.</p>
+    </div>
+    <div class="how-grid">
+      <div class="how-card crystal reveal">
+        <div class="crystal-shimmer"></div>
+        <span class="how-num">STEP 01</span>
+        <h3>Upload your credit file</h3>
+        <p>Download your free statutory credit report from Experian, Equifax, or TransUnion — it's free and takes 2 minutes. Upload the PDF to CastilliAI.</p>
+      </div>
+      <div class="how-card crystal reveal">
+        <div class="crystal-shimmer"></div>
+        <span class="how-num">STEP 02</span>
+        <h3>AI finds every disputable item</h3>
+        <p>Our system — built on 20 years of debt, compliance, and credit expertise — identifies errors, expired entries, incorrect defaults, and accounts outside the legal reporting window.</p>
+      </div>
+      <div class="how-card crystal reveal">
+        <div class="crystal-shimmer"></div>
+        <span class="how-num">STEP 03</span>
+        <h3>Get your dispute letters instantly</h3>
+        <p>Ready-to-send letters, addressed to the right body — creditor, bureau, or ICO — with the correct legal basis cited and deadline language included. Download and post.</p>
+      </div>
+      <div class="how-card crystal reveal">
+        <div class="crystal-shimmer"></div>
+        <span class="how-num">STEP 04</span>
+        <h3>We track it until it's resolved</h3>
+        <p>CastilliAI monitors your case, sends follow-up letters at the 28-day mark, and escalates to the Financial Ombudsman if your creditor doesn't respond.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- WHAT YOU GET -->
+<section>
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-label">What You Get</div>
+      <h2 class="section-title">Everything you need.<br>Nothing you don't.</h2>
+      <p class="section-sub">Every analysis comes with the full package — not a summary, not a suggestion. The actual documents, ready to go.</p>
+    </div>
+    <div class="gets-grid">
+      <div class="get-card crystal c-blue reveal">
+        <div class="crystal-shimmer"></div>
+        <div class="get-icon">🔍</div>
+        <h3>Full Credit File Analysis</h3>
+        <p>Every entry reviewed. Every disputable item flagged with the legal basis for removal.</p>
+      </div>
+      <div class="get-card crystal c-violet reveal">
+        <div class="crystal-shimmer"></div>
+        <div class="get-icon">📝</div>
+        <h3>Ready-to-Send Letters</h3>
+        <p>Personalised dispute letters citing GDPR Article 16, CCA 1974, and ICO guidance — addressed to the right recipient.</p>
+      </div>
+      <div class="get-card crystal c-green reveal">
+        <div class="crystal-shimmer"></div>
+        <div class="get-icon">📅</div>
+        <h3>Deadline Tracking</h3>
+        <p>Automatic reminders at 28 days. Follow-up letters triggered automatically if no response received.</p>
+      </div>
+      <div class="get-card crystal c-amber reveal">
+        <div class="crystal-shimmer"></div>
+        <div class="get-icon">🏛️</div>
+        <h3>Ombudsman Escalation</h3>
+        <p>If a creditor ignores you, we prepare the Financial Ombudsman complaint automatically. No extra charge.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- TESTIMONIALS -->
+<section>
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-label">Results</div>
+      <h2 class="section-title">People who got<br>their credit back.</h2>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testimonial-card crystal reveal">
+        <div class="crystal-shimmer"></div>
+        <div class="t-stars">★★★★★</div>
+        <p class="t-quote">"I'd been rejected for a mortgage twice. CastilliAI found a default from 2016 that should have dropped off my file two years ago. The letter worked in three weeks."</p>
+        <div class="t-author">Nadia R.</div>
+        <div class="t-role">London, First-time buyer</div>
+        <div class="t-result">✓ Default removed · Score +94 points</div>
+      </div>
+      <div class="testimonial-card crystal reveal">
+        <div class="crystal-shimmer"></div>
+        <div class="t-stars">★★★★★</div>
+        <p class="t-quote">"I had an account on my file I'd never heard of. Turns out it was a linked address error. The dispute letter was professional, cited the right legislation, and it was gone within a month."</p>
+        <div class="t-author">Sam W.</div>
+        <div class="t-role">Birmingham, Freelance consultant</div>
+        <div class="t-result">✓ Fraudulent account removed · Score +61 points</div>
+      </div>
+      <div class="testimonial-card crystal reveal">
+        <div class="crystal-shimmer"></div>
+        <div class="t-stars">★★★★★</div>
+        <p class="t-quote">"I tried doing this myself for six months and got nowhere. Within 48 hours CastilliAI had identified three things I'd missed and given me letters I could actually send."</p>
+        <div class="t-author">James R.</div>
+        <div class="t-role">Manchester, Self-employed</div>
+        <div class="t-result">✓ 3 entries disputed · Score +128 points</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-label">Pricing</div>
+      <h2 class="section-title">Start free.<br>Pay only when it works.</h2>
+      <p class="section-sub">Scan your credit file at no cost. If we find something disputable — and we almost always do — you choose how far you want to go.</p>
+    </div>
+    <div class="pricing-grid">
+
+      <!-- FREE -->
+      <div class="pricing-card crystal reveal">
+        <div class="crystal-shimmer"></div>
+        <div class="pricing-plan">Free Scan</div>
+        <div class="pricing-price">£0</div>
+        <p class="pricing-desc">Upload your credit file and find out exactly what's disputable — before you spend a penny.</p>
+        <ul class="pricing-features">
+          <li class="on"><span class="chk">✓</span> Limited basic credit file analysis</li>
+          <li class="on"><span class="chk">✓</span> Disputable item identification</li>
+          <li class="on"><span class="chk">✓</span> Impact score per entry</li>
+          <li><span class="x-mark" style="color:var(--red)">✕</span> Dispute letters generated</li>
+          <li><span class="x-mark" style="color:var(--red)">✕</span> Deadline tracking</li>
+          <li><span class="x-mark" style="color:var(--red)">✕</span> Ombudsman escalation</li>
+        </ul>
+        <!-- Replace href with your Stripe Payment Link or form URL -->
+        <button class="btn-stripe-outline" onclick="openFreeCapture();track('pricing_free_click');">Scan my credit file free</button>
+        <p class="stripe-note">No card required</p>
+      </div>
+
+      <!-- PER CASE -->
+      <div class="pricing-card crystal featured reveal">
+        <div class="crystal-shimmer"></div>
+        <div class="pricing-plan">Per Dispute</div>
+        <div class="pricing-price">£59 <span>/ case</span></div>
+        <p class="pricing-desc">One dispute, handled end to end. Letter drafted, tracked, and escalated if needed.</p>
+        <ul class="pricing-features">
+          <li class="on"><span class="chk">✓</span> Full credit file analysis</li>
+          <li class="on"><span class="chk">✓</span> Dispute letter drafted & personalised</li>
+          <li class="on"><span class="chk">✓</span> Correct legal citations included</li>
+          <li class="on"><span class="chk">✓</span> 28-day follow-up letter</li>
+          <li class="on"><span class="chk">✓</span> Ombudsman escalation if needed</li>
+          <li><span class="x-mark" style="color:var(--red)">✕</span> Multiple disputes (use Case Management)</li>
+        </ul>
+        <!-- Replace href with your Stripe Payment Link -->
+        <a href="https://buy.stripe.com/14A3cvfxy0W9ftSe3S0ZW00" class="btn-stripe" onclick="track('pricing_perdispute_click')">Fix this entry — £59 →</a>
+        <p class="stripe-note">🔒 Secure payment via Stripe</p>
+      </div>
+
+      <!-- SUBSCRIPTION -->
+      <div class="pricing-card crystal reveal">
+        <div class="crystal-shimmer"></div>
+        <div class="pricing-badge">Most popular</div>
+        <div class="pricing-plan">Case Management</div>
+        <div class="pricing-price">£33 <span>/ month</span></div>
+        <p class="pricing-desc">Multiple entries, ongoing monitoring, and full escalation support for as long as it takes.</p>
+        <ul class="pricing-features">
+          <li class="on"><span class="chk">✓</span> Unlimited dispute letters</li>
+          <li class="on"><span class="chk">✓</span> Monthly credit file monitoring</li>
+          <li class="on"><span class="chk">✓</span> Automated follow-ups & escalations</li>
+          <li class="on"><span class="chk">✓</span> ICO complaint preparation</li>
+          <li class="on"><span class="chk">✓</span> Priority email support</li>
+          <li class="on"><span class="chk">✓</span> Cancel anytime</li>
+        </ul>
+        <!-- Replace href with your Stripe Payment Link -->
+        <a href="https://buy.stripe.com/00w14n5WY34hftS4ti0ZW01" class="btn-stripe" onclick="track('pricing_subscription_click')">Start case management — £33/mo →</a>
+        <p class="stripe-note">🔒 Secure payment via Stripe · Cancel anytime</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- GUARANTEE -->
+<section>
+  <div class="section-inner" style="display:flex;justify-content:center">
+    <div class="guarantee-block crystal reveal">
+      <div class="crystal-shimmer"></div>
+      <div class="guarantee-icon">🛡️</div>
+      <h3>If we find nothing, you pay nothing.</h3>
+      <p>Our free scan either finds disputable items on your credit file — or it doesn't. If it doesn't, you owe us nothing and we'll tell you exactly why your file is clean. We only charge when there's work to do.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- CREDENTIALS / ABOUT -->
+<section id="about">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-label">Why Trust Us</div>
+      <h2 class="section-title">Built by someone who<br>sat on the other side.</h2>
+      <p class="section-sub">CastilliAI was founded by a 20-year veteran of the UK finance industry — debt collection, compliance, complaints handling, credit control. The knowledge that creditors use against consumers, now working for them.</p>
+    </div>
+    <div class="cred-grid">
+      <div class="cred-card crystal reveal">
+        <div class="crystal-shimmer"></div>
+        <div class="cred-num">20+</div>
+        <p>Years inside UK debt, credit, and compliance operations</p>
+      </div>
+      <div class="cred-card crystal reveal">
+        <div class="crystal-shimmer"></div>
+        <div class="cred-num">3</div>
+        <p>Regulatory frameworks your disputes are grounded in: GDPR, CCA 1974, FCA guidelines</p>
+      </div>
+      <div class="cred-card crystal reveal">
+        <div class="crystal-shimmer"></div>
+        <div class="cred-num">£0</div>
+        <p>What solicitors charge per hour vs what CastilliAI charges per dispute</p>
+      </div>
+      <div class="cred-card crystal reveal">
+        <div class="crystal-shimmer"></div>
+        <div class="cred-num">28</div>
+        <p>Days creditors are legally required to respond — we track every single one</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- FINAL CTA -->
+<div class="final-cta">
+  <h2 class="reveal">Your credit file<br>is <em>fixable.</em><br>Start today.</h2>
+  <p class="reveal">Free scan. No card. Results in 60 seconds.</p>
+  <div class="final-ctas reveal">
+    <a href="#pricing" class="btn-primary" onclick="track('final_cta_primary')">Upload my credit file — it's free →</a>
+    <button class="btn-secondary" onclick="openContactForm()" style="cursor:pointer">Talk to a human first</button>
+  </div>
+</div>
+
+<!-- CONTACT FORM MODAL -->
+<div id="contact-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(4,7,15,0.92);backdrop-filter:blur(16px);align-items:center;justify-content:center;padding:1.5rem;">
+  <div style="background:var(--surface);border:1px solid rgba(167,139,250,0.2);border-radius:16px;padding:2.5rem;width:100%;max-width:480px;position:relative;">
+    <button onclick="closeContactForm()" style="position:absolute;top:1rem;right:1rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.07);color:var(--text);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:1rem;">✕</button>
+    <div style="margin-bottom:1.75rem">
+      <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--violet);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.5rem">Get in touch</div>
+      <h3 style="font-family:var(--font-display);font-size:1.75rem;font-weight:700;line-height:1.1;margin-bottom:0.4rem">Talk to a human.</h3>
+      <p style="color:var(--text-muted);font-size:0.88rem;font-weight:300">We'll get back to you within 24 hours.</p>
+    </div>
+    <form id="contact-form" action="https://formspree.io/f/mgawkqlq" method="POST" onsubmit="handleFormSubmit(event)">
+      <div style="display:flex;flex-direction:column;gap:1rem">
+        <div>
+          <label style="font-size:0.72rem;color:var(--text-muted);display:block;margin-bottom:0.4rem;font-family:var(--font-mono);letter-spacing:0.06em;text-transform:uppercase">Name</label>
+          <input type="text" name="name" required placeholder="Your full name" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);color:var(--text);padding:0.75rem 1rem;border-radius:8px;font-family:var(--font-body);font-size:0.9rem;outline:none;">
+        </div>
+        <div>
+          <label style="font-size:0.72rem;color:var(--text-muted);display:block;margin-bottom:0.4rem;font-family:var(--font-mono);letter-spacing:0.06em;text-transform:uppercase">Company Name</label>
+          <input type="text" name="company" placeholder="Your company (optional)" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);color:var(--text);padding:0.75rem 1rem;border-radius:8px;font-family:var(--font-body);font-size:0.9rem;outline:none;">
+        </div>
+        <div>
+          <label style="font-size:0.72rem;color:var(--text-muted);display:block;margin-bottom:0.4rem;font-family:var(--font-mono);letter-spacing:0.06em;text-transform:uppercase">Email Address</label>
+          <input type="email" name="email" required placeholder="you@example.com" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);color:var(--text);padding:0.75rem 1rem;border-radius:8px;font-family:var(--font-body);font-size:0.9rem;outline:none;">
+        </div>
+        <div>
+          <label style="font-size:0.72rem;color:var(--text-muted);display:block;margin-bottom:0.4rem;font-family:var(--font-mono);letter-spacing:0.06em;text-transform:uppercase">How can we help</label>
+          <textarea name="message" required placeholder="Tell us about your situation..." rows="4" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);color:var(--text);padding:0.75rem 1rem;border-radius:8px;font-family:var(--font-body);font-size:0.9rem;outline:none;resize:vertical;"></textarea>
+        </div>
+        <button type="submit" style="background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;border:none;padding:0.9rem 1.5rem;border-radius:10px;font-family:var(--font-body);font-weight:600;font-size:0.95rem;cursor:pointer;width:100%;">Send message →</button>
+      </div>
+    </form>
+    <div id="form-success" style="display:none;text-align:center;padding:2rem 0">
+      <div style="font-size:2.5rem;margin-bottom:1rem">✅</div>
+      <h3 style="font-family:var(--font-display);font-size:1.5rem;font-weight:700;margin-bottom:0.5rem">Message sent.</h3>
+      <p style="color:var(--text-muted);font-size:0.9rem">We'll get back to you at your email address within 24 hours.</p>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Castilli<span>AI</span></div>
+  <div>© 2025 CastilliAI. All rights reserved.</div>
+  <div style="display:flex;gap:1.5rem">
+    <a href="#">Privacy Policy</a>
+    <a href="#">Terms</a>
+    <a href="mailto:castilliai@atomicmail.io">castilliai@atomicmail.io</a>
+  </div>
+</footer>
+
+<script>
+const STORE_KEY = 'castilliai_analytics';
+
+function getStats() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || { pageviews: 0, sessions: 0, events: [], scrollDepths: {}, timeOnPage: 0 }; }
+  catch { return { pageviews: 0, sessions: 0, events: [], scrollDepths: {}, timeOnPage: 0 }; }
+}
+function saveStats(s) { localStorage.setItem(STORE_KEY, JSON.stringify(s)); }
+function track(event, detail = '') {
+  const s = getStats();
+  s.events.unshift({ time: new Date().toISOString(), event, detail });
+  if (s.events.length > 200) s.events = s.events.slice(0, 200);
+  saveStats(s);
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+
+// ────────────────────────────────────────────
+// CONTACT FORM
+// ────────────────────────────────────────────
+function openContactForm() {
+  const modal = document.getElementById('contact-modal');
+  modal.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+  track('contact_form_open');
+}
+function closeContactForm() {
+  document.getElementById('contact-modal').style.display = 'none';
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeContactForm(); });
+document.getElementById('contact-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeContactForm();
+});
+
+async function handleFormSubmit(e) {
+  e.preventDefault();
+  const form = document.getElementById('contact-form');
+  const btn = form.querySelector('button[type="submit"]');
+  btn.textContent = 'Sending…';
+  btn.style.opacity = '0.7';
+  btn.disabled = true;
+  try {
+    const res = await fetch(form.action, {
+      method: 'POST',
+      body: new FormData(form),
+      headers: { 'Accept': 'application/json' }
+    });
+    if (res.ok) {
+      form.style.display = 'none';
+      document.getElementById('form-success').style.display = 'block';
+      track('contact_form_submitted');
+    } else {
+      btn.textContent = 'Try again';
+      btn.style.opacity = '1';
+      btn.disabled = false;
+    }
+  } catch {
+    btn.textContent = 'Try again';
+    btn.style.opacity = '1';
+    btn.disabled = false;
+  }
+}
+
+// ────────────────────────────────────────────
+// ANALYTICS ENGINE
+// ────────────────────────────────────────────
+// Page view + session
+(function() {
+  const s = getStats();
+  s.pageviews = (s.pageviews || 0) + 1;
+  const lastSession = localStorage.getItem('castilliai_session');
+  const now = Date.now();
+  if (!lastSession || now - parseInt(lastSession) > 30 * 60 * 1000) {
+    s.sessions = (s.sessions || 0) + 1;
+    localStorage.setItem('castilliai_session', now);
+  }
+  saveStats(s);
+  track('page_view', document.referrer || 'direct');
+})();
+
+// Scroll depth tracking
+(function() {
+  const depths = [25, 50, 75, 90, 100];
+  const fired = new Set();
+  window.addEventListener('scroll', () => {
+    const pct = Math.round((window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100);
+    depths.forEach(d => {
+      if (pct >= d && !fired.has(d)) {
+        fired.add(d);
+        track('scroll_depth', d + '%');
+      }
+    });
+  }, { passive: true });
+})();
+
+// Time on page
+let startTime = Date.now();
+window.addEventListener('beforeunload', () => {
+  const s = getStats();
+  s.timeOnPage = (s.timeOnPage || 0) + Math.round((Date.now() - startTime) / 1000);
+  saveStats(s);
+});
+
+// Click tracking on all CTAs
+document.querySelectorAll('.btn-primary, .btn-secondary, .btn-stripe, .btn-stripe-outline, .btn-nav').forEach(el => {
+  el.addEventListener('click', () => {
+    if (!el.getAttribute('onclick')) track('cta_click', el.textContent.trim().slice(0, 40));
+  });
+});
+
+// UTM param capture
+(function() {
+  const params = new URLSearchParams(window.location.search);
+  const utm = {};
+  ['utm_source','utm_medium','utm_campaign','utm_content'].forEach(k => { if (params.get(k)) utm[k] = params.get(k); });
+  if (Object.keys(utm).length) track('utm_visit', JSON.stringify(utm));
+})();
+
+// ── STATS PANEL ──
+function openStats() {
+  const s = getStats();
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-box"><div class="sb-label">Page Views</div><div class="sb-val">${s.pageviews || 0}</div></div>
+    <div class="stat-box"><div class="sb-label">Sessions</div><div class="sb-val">${s.sessions || 0}</div></div>
+    <div class="stat-box"><div class="sb-label">Events Logged</div><div class="sb-val">${(s.events||[]).length}</div></div>
+    <div class="stat-box"><div class="sb-label">Time on Page</div><div class="sb-val">${Math.round((s.timeOnPage||0)/60)}m</div></div>
+  `;
+  const tbody = document.getElementById('stats-tbody');
+  tbody.innerHTML = (s.events||[]).slice(0, 50).map(e => {
+    const t = new Date(e.time);
+    return `<tr><td>${t.toLocaleDateString()} ${t.toLocaleTimeString()}</td><td>${e.event}</td><td>${e.detail||'—'}</td></tr>`;
+  }).join('');
+  document.getElementById('stats-panel').classList.add('open');
+}
+function closeStats() { document.getElementById('stats-panel').classList.remove('open'); }
+function clearStats() {
+  if (confirm('Clear all analytics data?')) { localStorage.removeItem(STORE_KEY); openStats(); }
+}
+function exportStats() {
+  const s = getStats();
+  const rows = [['Time','Event','Detail'], ...(s.events||[]).map(e => [e.time, e.event, e.detail||''])];
+  const csv = rows.map(r => r.map(c => '"'+c+'"').join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'castilliai-analytics.csv';
+  a.click();
+}
+// ────────────────────────────────────────────
+// FREE CAPTURE MODAL
+// ────────────────────────────────────────────
+function openFreeCapture() {
+  document.getElementById('free-capture-modal').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+function closeFreeCapture() {
+  document.getElementById('free-capture-modal').style.display = 'none';
+  document.body.style.overflow = '';
+}
+document.getElementById('free-capture-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeFreeCapture();
+});
+async function handleFreeCaptureSubmit(e) {
+  e.preventDefault();
+  const form = document.getElementById('free-capture-form');
+  const btn = form.querySelector('button[type="submit"]');
+  btn.textContent = 'Sending…';
+  btn.style.opacity = '0.7';
+  btn.disabled = true;
+  try {
+    const res = await fetch(form.action, {
+      method: 'POST',
+      body: new FormData(form),
+      headers: { 'Accept': 'application/json' }
+    });
+    if (res.ok) {
+      form.style.display = 'none';
+      document.getElementById('free-capture-success').style.display = 'block';
+      track('free_scan_signup');
+    } else {
+      btn.textContent = 'Try again';
+      btn.style.opacity = '1';
+      btn.disabled = false;
+    }
+  } catch {
+    btn.textContent = 'Try again';
+    btn.style.opacity = '1';
+    btn.disabled = false;
+  }
+}
+
+// Open stats panel via ?stats=1
+if (new URLSearchParams(window.location.search).get('stats') === '1') openStats();
+// Secret keyboard shortcut: Ctrl+Shift+S
+document.addEventListener('keydown', e => { if (e.ctrlKey && e.shiftKey && e.key === 'S') openStats(); });
+
+// ────────────────────────────────────────────
+// GAUGE ANIMATION
+// ────────────────────────────────────────────
+window.addEventListener('load', () => {
+  const fill = document.getElementById('gauge-fill');
+  const scoreEl = document.getElementById('gauge-score');
+  const scanLabel = document.getElementById('scan-label');
+
+  // Arc length of the half-circle path
+  const arcLen = 251.2;
+  // Start: score 382 (bad) → End: score 714 (good)
+  // Map score 300–850 to dashoffset 251.2→0
+  const mapScore = s => arcLen - ((s - 300) / 550) * arcLen;
+
+  fill.style.strokeDashoffset = mapScore(382);
+  scoreEl.style.color = 'var(--red)';
+
+  // Show scan label after 1s
+  setTimeout(() => { scanLabel.classList.add('visible'); }, 1000);
+
+  // Animate to good score after 2s
+  setTimeout(() => {
+    scanLabel.textContent = '⬡ 3 DISPUTABLE ITEMS FOUND';
+
+    // Animate number
+    const start = 382, end = 714;
+    const duration = 2000;
+    const startTime = performance.now();
+    function animNum(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.round(start + (end - start) * eased);
+      scoreEl.textContent = current;
+      const pct = (current - 300) / 550;
+      scoreEl.style.color = pct < 0.35 ? 'var(--red)' : pct < 0.65 ? 'var(--amber)' : 'var(--green)';
+      fill.style.strokeDashoffset = mapScore(current);
+      if (progress < 1) requestAnimationFrame(animNum);
+    }
+    requestAnimationFrame(animNum);
+  }, 2200);
+
+  // Update label at end
+  setTimeout(() => { scanLabel.textContent = '⬡ DISPUTES READY TO SEND'; }, 4400);
+});
+
+// ────────────────────────────────────────────
+// SCROLL REVEAL
+// ────────────────────────────────────────────
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); observer.unobserve(e.target); } });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+});
+</script>
+
+<!-- FREE CAPTURE MODAL -->
+<div id="free-capture-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(4,7,15,0.92);backdrop-filter:blur(16px);align-items:center;justify-content:center;padding:1.5rem;">
+  <div style="background:var(--surface);border:1px solid rgba(167,139,250,0.2);border-radius:16px;padding:2.5rem;width:100%;max-width:440px;position:relative;">
+    <button onclick="closeFreeCapture()" style="position:absolute;top:1rem;right:1rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.07);color:var(--text);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:1rem;">✕</button>
+    <div style="margin-bottom:1.75rem">
+      <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--violet);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.5rem">Free scan</div>
+      <h3 style="font-family:var(--font-display);font-size:1.75rem;font-weight:700;line-height:1.1;margin-bottom:0.4rem">Get your free credit file scan.</h3>
+      <p style="color:var(--text-muted);font-size:0.88rem;font-weight:300">We'll analyse your credit file and tell you exactly what can be disputed — free, no card required.</p>
+    </div>
+    <form id="free-capture-form" action="https://formspree.io/f/mgawkqlq" method="POST" onsubmit="handleFreeCaptureSubmit(event)">
+      <input type="hidden" name="_subject" value="New Free Scan Request — CastilliAI">
+      <input type="hidden" name="type" value="Free Scan Request">
+      <div style="display:flex;flex-direction:column;gap:1rem">
+        <div>
+          <label style="font-size:0.72rem;color:var(--text-muted);display:block;margin-bottom:0.4rem;font-family:var(--font-mono);letter-spacing:0.06em;text-transform:uppercase">Full Name</label>
+          <input type="text" name="name" required placeholder="Your full name" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);color:var(--text);padding:0.75rem 1rem;border-radius:8px;font-family:var(--font-body);font-size:0.9rem;outline:none;">
+        </div>
+        <div>
+          <label style="font-size:0.72rem;color:var(--text-muted);display:block;margin-bottom:0.4rem;font-family:var(--font-mono);letter-spacing:0.06em;text-transform:uppercase">Email Address</label>
+          <input type="email" name="email" required placeholder="you@example.com" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);color:var(--text);padding:0.75rem 1rem;border-radius:8px;font-family:var(--font-body);font-size:0.9rem;outline:none;">
+        </div>
+        <button type="submit" style="background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;border:none;padding:0.9rem 1.5rem;border-radius:10px;font-family:var(--font-body);font-weight:600;font-size:0.95rem;cursor:pointer;width:100%;">Get my free scan →</button>
+        <p style="font-size:0.72rem;color:var(--text-muted);text-align:center;margin-top:-0.25rem">No card required. We'll be in touch within 24 hours.</p>
+      </div>
+    </form>
+    <div id="free-capture-success" style="display:none;text-align:center;padding:2rem 0">
+      <div style="font-size:2.5rem;margin-bottom:1rem">✅</div>
+      <h3 style="font-family:var(--font-display);font-size:1.5rem;font-weight:700;margin-bottom:0.5rem">You're on the list.</h3>
+      <p style="color:var(--text-muted);font-size:0.9rem">We'll review your details and be in touch within 24 hours to get your scan started.</p>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
